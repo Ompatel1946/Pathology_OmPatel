@@ -79,8 +79,9 @@ export class TestOrderComponent implements OnInit {
         this.successMessage = 'Order ' + saved.orderNumber + ' created for ' + saved.patientName
           + '. Status: ' + saved.status + '.';
         this.saving = false;
-        form.resetForm();
+        // resetForm(values) clears the 'touched' state AND puts today's date back
         this.order = this.emptyOrder();
+        form.resetForm(this.order);
         this.loadTodaysOrders();
       },
       error: (err: HttpErrorResponse) => {

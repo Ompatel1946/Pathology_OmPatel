@@ -68,8 +68,8 @@ export class TestMasterComponent implements OnInit {
       next: saved => {
         this.successMessage = 'Test "' + saved.testName + '" (' + saved.testCode + ') added successfully.';
         this.saving = false;
-        form.resetForm();
         this.test = this.emptyTest();
+        form.resetForm(this.test);
         this.loadTests();
       },
       error: (err: HttpErrorResponse) => {

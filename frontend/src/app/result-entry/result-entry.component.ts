@@ -79,8 +79,8 @@ export class ResultEntryComponent implements OnInit {
         this.successMessage = 'Result saved. Order ' + saved.testOrder.orderNumber + ' is now COMPLETED.';
         this.viewedResult = saved;
         this.saving = false;
-        form.resetForm();
         this.result = this.emptyResult();
+        form.resetForm(this.result);
         this.loadOrders();
       },
       error: (err: HttpErrorResponse) => {

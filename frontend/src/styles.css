@@ -220,7 +220,7 @@ body {
   min-width: 0;
 }
 
-.card-panel + .card-panel {
+.card-stack > .card-panel + .card-panel {
   margin-top: 24px;
 }
 
@@ -724,6 +724,11 @@ body {
 
   .detail-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* on phones keep cells on one line; the table scrolls inside its card */
+  .data-table td {
+    white-space: nowrap;
   }
 
   .stat {
