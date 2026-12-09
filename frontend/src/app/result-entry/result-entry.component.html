@@ -1,97 +1,269 @@
-<h3 class="mb-3">Result Entry</h3>
+<div class="page-header">
+  <h1 class="page-title">Result Entry</h1>
+  <p class="page-subtitle">Record test results and complete pending orders.</p>
+</div>
 
-@if (successMessage) { <div class="alert alert-success">{{ successMessage }}</div> }
-@if (errorMessage) { <div class="alert alert-danger">{{ errorMessage }}</div> }
+<!-- Pending vs completed at a glance -->
+<div class="stat-row">
+  <div class="stat">
+    <span class="stat-icon pending"><app-icon name="clock" /></span>
+    <div>
+      <div class="stat-value">{{ loadingPending ? '–' : pendingOrders.length }}</div>
+      <div class="stat-label">Pending orders</div>
+    </div>
+  </div>
+  <div class="stat">
+    <span class="stat-icon completed"><app-icon name="checkCircle" /></span>
+    <div>
+      <div class="stat-value">{{ loadingCompleted ? '–' : completedOrders.length }}</div>
+      <div class="stat-label">Completed orders</div>
+    </div>
+  </div>
+</div>
 
-<div class="row g-4">
-  <!-- Enter result for a pending order -->
-  <div class="col-lg-5">
-    <div class="card">
-      <div class="card-header fw-semibold">Enter Result</div>
-      <div class="card-body">
-        <form #resultForm="ngForm" (ngSubmit)="save(resultForm)" novalidate>
+@if (successMessage) {
+  <div class="alert-soft success" role="status">
+    <app-icon name="checkCircle" />
+    <span class="alert-text">{{ successMessage }}</span>
+    <button type="button" class="alert-close" aria-label="Close" (click)="successMessage = ''">
+      <app-icon name="close" [size]="16" />
+    </button>
+  </div>
+}
+@if (errorMessage) {
+  <div class="alert-soft error" role="alert">
+    <app-icon name="alert" />
+    <span class="alert-text">{{ errorMessage }}</span>
+    <button type="button" class="alert-close" aria-label="Close" (click)="errorMessage = ''">
+      <app-icon name="close" [size]="16" />
+    </button>
+  </div>
+}
 
-          <div class="mb-2">
-            <label class="form-label">Pending Order *</label>
-            <select class="form-select" name="orderId" [(ngModel)]="result.orderId" #orderSel="ngModel" required>
-              <option [ngValue]="null">-- Select Order --</option>
-              @for (o of pendingOrders; track o.id) {
-                <option [ngValue]="o.id">{{ o.orderNumber }} - {{ o.patientName }} - {{ o.test.testName }}</option>
+<div class="page-grid">
+
+  <!-- ===== Enter result for a pending order ===== -->
+  <section class="card-panel">
+    <div class="card-head">
+      <span class="card-head-icon"><app-icon name="notes" /></span>
+      <div>
+        <h2 class="card-title">Enter Result</h2>
+        <p class="card-subtitle">Select a pending order</p>
+      </div>
+    </div>
+
+    <form class="card-body-pad" #resultForm="ngForm" (ngSubmit)="save(resultForm)" novalidate>
+
+      <div class="field">
+        <label class="form-label" for="orderId">Pending Order <span class="req">*</span></label>
+        <select id="orderId" class="form-select" name="orderId" [(ngModel)]="result.orderId" #orderSel="ngModel"
+                required [class.is-invalid]="orderSel.invalid && orderSel.touched">
+          <option [ngValue]="null">{{ loadingPending ? 'Loading orders...' : 'Select an order' }}</option>
+          @for (o of pendingOrders; track o.id) {
+            <option [ngValue]="o.id">{{ o.orderNumber }} · {{ o.patientName }} · {{ o.test.testName }}</option>
+          }
+        </select>
+        @if (orderSel.invalid && orderSel.touched) {
+          <div class="field-error"><app-icon name="alert" [size]="14" /> Please select an order</div>
+        } @else if (!loadingPending && pendingOrders.length === 0) {
+          <div class="field-hint">No pending orders. All results have been entered.</div>
+        }
+      </div>
+
+      <!-- Compact summary of the chosen order -->
+      @if (selectedOrder) {
+        <div class="summary-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="mono">{{ selectedOrder.orderNumber }}</span>
+            <span class="badge-soft pending"><span class="dot"></span>PENDING</span>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-label">Patient</div>
+              <div class="detail-value">{{ selectedOrder.patientName }}</div>
+            </div>
+            <div>
+              <div class="detail-label">Phone</div>
+              <div class="detail-value">{{ selectedOrder.phoneNumber }}</div>
+            </div>
+            <div>
+              <div class="detail-label">Test</div>
+              <div class="detail-value">{{ selectedOrder.test.testName }}</div>
+            </div>
+            <div>
+              <div class="detail-label">Sample</div>
+              <div class="detail-value">{{ selectedOrder.test.sampleType }}</div>
+            </div>
+            <div>
+              <div class="detail-label">Normal Range</div>
+              <div class="detail-value">{{ selectedOrder.test.normalRange }}</div>
+            </div>
+            <div>
+              <div class="detail-label">Order Date</div>
+              <div class="detail-value">{{ selectedOrder.orderDate | date:'d MMM yyyy' }}</div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="field">
+        <label class="form-label" for="resultValue">Result Value <span class="req">*</span></label>
+        <input id="resultValue" class="form-control" name="resultValue" [(ngModel)]="result.resultValue"
+               #rValue="ngModel" required placeholder="e.g. 98 mg/dL or Negative"
+               [class.is-invalid]="rValue.invalid && rValue.touched">
+        @if (rValue.invalid && rValue.touched) {
+          <div class="field-error"><app-icon name="alert" [size]="14" /> Result value is required</div>
+        }
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="technicianNotes">Technician Notes</label>
+        <textarea id="technicianNotes" class="form-control" rows="3" name="technicianNotes"
+                  [(ngModel)]="result.technicianNotes" maxlength="500"
+                  placeholder="Optional observations about the sample or result"></textarea>
+        <div class="field-hint text-end">{{ (result.technicianNotes || '').length }}/500</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="saving">
+        @if (saving) {
+          <span class="spinner-border spinner-border-sm text-white"></span> Saving...
+        } @else {
+          <app-icon name="checkCircle" /> Save &amp; Complete
+        }
+      </button>
+    </form>
+  </section>
+
+  <!-- ===== Completed orders + read-only result ===== -->
+  <div class="min-w-0">
+    <section class="card-panel">
+      <div class="card-head">
+        <span class="card-head-icon"><app-icon name="result" /></span>
+        <div>
+          <h2 class="card-title">Completed Results</h2>
+          <p class="card-subtitle">Select an order to view its result</p>
+        </div>
+        <div class="card-head-actions">
+          <span class="count-pill">{{ completedOrders.length }}</span>
+        </div>
+      </div>
+
+      @if (loadingCompleted) {
+        <div class="state-box">
+          <div class="spinner-border mb-2" role="status"></div>
+          <div>Loading completed orders...</div>
+        </div>
+      } @else if (completedOrders.length === 0) {
+        <div class="state-box">
+          <div class="state-icon"><app-icon name="inbox" [size]="24" /></div>
+          <div class="state-title">No completed orders yet</div>
+          <div>Results you save will appear here.</div>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order No.</th>
+                <th>Patient</th>
+                <th>Test</th>
+                <th>Status</th>
+                <th class="text-end"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of completedOrders; track o.id) {
+                <tr [class.selected]="viewedResult && viewedResult.testOrder.id === o.id">
+                  <td class="text-nowrap"><span class="mono">{{ o.orderNumber }}</span></td>
+                  <td class="cell-main">{{ o.patientName }}</td>
+                  <td>{{ o.test.testName }}</td>
+                  <td><span class="badge-soft completed"><span class="dot"></span>COMPLETED</span></td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-light btn-sm" (click)="viewResult(o)">
+                      <app-icon name="eye" [size]="16" /> View
+                    </button>
+                  </td>
+                </tr>
               }
-            </select>
-            @if (orderSel.invalid && orderSel.touched) { <small class="text-danger">Please select an order</small> }
-            @if (pendingOrders.length === 0) { <small class="text-muted">No pending orders</small> }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Read-only result card -->
+    @if (loadingResult) {
+      <section class="card-panel">
+        <div class="state-box">
+          <div class="spinner-border mb-2" role="status"></div>
+          <div>Loading result...</div>
+        </div>
+      </section>
+    } @else if (viewedResult) {
+      <section class="card-panel">
+        <div class="card-head">
+          <span class="card-head-icon"><app-icon name="checkCircle" /></span>
+          <div>
+            <h2 class="card-title">Test Result</h2>
+            <p class="card-subtitle mono">{{ viewedResult.testOrder.orderNumber }}</p>
+          </div>
+          <div class="card-head-actions">
+            <span class="badge-soft completed"><span class="dot"></span>COMPLETED</span>
+            <button type="button" class="alert-close ms-2" aria-label="Close result" (click)="viewedResult = null">
+              <app-icon name="close" [size]="16" />
+            </button>
+          </div>
+        </div>
+        <div class="card-body-pad">
+          <div class="detail-grid">
+            <div>
+              <div class="detail-label">Patient</div>
+              <div class="detail-value">{{ viewedResult.testOrder.patientName }}</div>
+            </div>
+            <div>
+              <div class="detail-label">Phone</div>
+              <div class="detail-value">{{ viewedResult.testOrder.phoneNumber }}</div>
+            </div>
+            <div>
+              <div class="detail-label">Test</div>
+              <div class="detail-value">{{ viewedResult.testOrder.test.testName }} ({{ viewedResult.testOrder.test.testCode }})</div>
+            </div>
+            <div>
+              <div class="detail-label">Sample</div>
+              <div class="detail-value">{{ viewedResult.testOrder.test.sampleType }}</div>
+            </div>
           </div>
 
-          @if (selectedOrder) {
-            <div class="alert alert-info py-2 small">
-              Test: <strong>{{ selectedOrder.test.testName }}</strong> |
-              Sample: {{ selectedOrder.test.sampleType }} |
-              Normal range: <strong>{{ selectedOrder.test.normalRange }}</strong>
+          <div class="result-highlight">
+            <div class="row g-3 align-items-center">
+              <div class="col-sm-6">
+                <div class="detail-label">Result</div>
+                <div class="result-value">{{ viewedResult.resultValue }}</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="detail-label">Normal Range</div>
+                <div class="detail-value">{{ viewedResult.testOrder.test.normalRange }}</div>
+              </div>
             </div>
-          }
-
-          <div class="mb-2">
-            <label class="form-label">Result Value *</label>
-            <input class="form-control" name="resultValue" [(ngModel)]="result.resultValue" #rValue="ngModel"
-                   required placeholder="e.g. 98 mg/dL">
-            @if (rValue.invalid && rValue.touched) { <small class="text-danger">Result value is required</small> }
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Technician Notes</label>
-            <textarea class="form-control" rows="3" name="technicianNotes" [(ngModel)]="result.technicianNotes"
-                      #notes="ngModel" maxlength="500"></textarea>
+            <div class="detail-label">Technician Notes</div>
+            <div class="detail-value">{{ viewedResult.technicianNotes || 'No notes' }}</div>
           </div>
 
-          <button type="submit" class="btn btn-success">Save Result</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Completed orders and the selected result -->
-  <div class="col-lg-7">
-    <h5>Completed Orders</h5>
-    <table class="table table-bordered table-hover bg-white">
-      <thead class="table-light">
-        <tr>
-          <th>Order No.</th>
-          <th>Patient</th>
-          <th>Test</th>
-          <th style="width: 90px"></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (o of completedOrders; track o.id) {
-          <tr>
-            <td>{{ o.orderNumber }}</td>
-            <td>{{ o.patientName }}</td>
-            <td>{{ o.test.testName }}</td>
-            <td><button class="btn btn-sm btn-outline-primary" (click)="viewResult(o)">View</button></td>
-          </tr>
-        } @empty {
-          <tr><td colspan="4" class="text-center text-muted">No completed orders yet</td></tr>
-        }
-      </tbody>
-    </table>
-
-    @if (viewedResult) {
-      <div class="card border-success">
-        <div class="card-header bg-success text-white">
-          Result - {{ viewedResult.testOrder.orderNumber }}
+          <div class="detail-grid">
+            <div>
+              <div class="detail-label">Order Date</div>
+              <div class="detail-value">{{ viewedResult.testOrder.orderDate | date:'d MMM yyyy' }}</div>
+            </div>
+            <div>
+              <div class="detail-label">Result Recorded</div>
+              <div class="detail-value">{{ viewedResult.resultDate | date:'d MMM yyyy, h:mm a' }}</div>
+            </div>
+          </div>
         </div>
-        <div class="card-body">
-          <p class="mb-1"><strong>Patient:</strong> {{ viewedResult.testOrder.patientName }}
-            ({{ viewedResult.testOrder.phoneNumber }})</p>
-          <p class="mb-1"><strong>Test:</strong> {{ viewedResult.testOrder.test.testName }}</p>
-          <p class="mb-1"><strong>Normal Range:</strong> {{ viewedResult.testOrder.test.normalRange }}</p>
-          <p class="mb-1"><strong>Result:</strong> {{ viewedResult.resultValue }}</p>
-          <p class="mb-1"><strong>Technician Notes:</strong> {{ viewedResult.technicianNotes || '-' }}</p>
-          <p class="mb-1"><strong>Order Date:</strong> {{ viewedResult.testOrder.orderDate }}</p>
-          <p class="mb-0"><strong>Result Date:</strong> {{ viewedResult.resultDate | date:'dd-MM-yyyy HH:mm' }}</p>
-        </div>
-      </div>
+      </section>
     }
   </div>
 </div>

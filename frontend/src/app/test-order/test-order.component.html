@@ -1,86 +1,183 @@
-<h3 class="mb-3">Test Order</h3>
+<div class="page-header">
+  <h1 class="page-title">Test Order</h1>
+  <p class="page-subtitle">Register a patient and book a laboratory test.</p>
+</div>
 
-@if (successMessage) { <div class="alert alert-success">{{ successMessage }}</div> }
-@if (errorMessage) { <div class="alert alert-danger">{{ errorMessage }}</div> }
+@if (successMessage) {
+  <div class="alert-soft success" role="status">
+    <app-icon name="checkCircle" />
+    <span class="alert-text">{{ successMessage }}</span>
+    <button type="button" class="alert-close" aria-label="Close" (click)="successMessage = ''">
+      <app-icon name="close" [size]="16" />
+    </button>
+  </div>
+}
+@if (errorMessage) {
+  <div class="alert-soft error" role="alert">
+    <app-icon name="alert" />
+    <span class="alert-text">{{ errorMessage }}</span>
+    <button type="button" class="alert-close" aria-label="Close" (click)="errorMessage = ''">
+      <app-icon name="close" [size]="16" />
+    </button>
+  </div>
+}
 
-<div class="row g-4">
-  <!-- New order form -->
-  <div class="col-lg-4">
-    <div class="card">
-      <div class="card-header fw-semibold">New Order</div>
-      <div class="card-body">
-        <form #orderForm="ngForm" (ngSubmit)="save(orderForm)" novalidate>
+<div class="page-grid">
 
-          <div class="mb-2">
-            <label class="form-label">Patient Name *</label>
-            <input class="form-control" name="patientName" [(ngModel)]="order.patientName" #pName="ngModel" required>
-            @if (pName.invalid && pName.touched) { <small class="text-danger">Patient name is required</small> }
-          </div>
-
-          <div class="mb-2">
-            <label class="form-label">Phone Number *</label>
-            <input class="form-control" name="phoneNumber" [(ngModel)]="order.phoneNumber" #phone="ngModel"
-                   required pattern="[0-9]{10}" maxlength="10">
-            @if (phone.invalid && phone.touched) { <small class="text-danger">Enter a 10-digit phone number</small> }
-          </div>
-
-          <div class="mb-2">
-            <label class="form-label">Test *</label>
-            <select class="form-select" name="testId" [(ngModel)]="order.testId" #testSel="ngModel" required>
-              <option [ngValue]="null">-- Select Test --</option>
-              @for (t of tests; track t.id) {
-                <option [ngValue]="t.id">{{ t.testName }} ({{ t.testCode }}) - ₹{{ t.price }}</option>
-              }
-            </select>
-            @if (testSel.invalid && testSel.touched) { <small class="text-danger">Please select a test</small> }
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Order Date *</label>
-            <input type="date" class="form-control" name="orderDate" [(ngModel)]="order.orderDate" #oDate="ngModel" required>
-            @if (oDate.invalid && oDate.touched) { <small class="text-danger">Order date is required</small> }
-          </div>
-
-          <button type="submit" class="btn btn-primary">Create Order</button>
-          <div class="form-text">Order number is generated automatically. Status starts as PENDING.</div>
-        </form>
+  <!-- ===== New Order form ===== -->
+  <section class="card-panel">
+    <div class="card-head">
+      <span class="card-head-icon"><app-icon name="user" /></span>
+      <div>
+        <h2 class="card-title">New Order</h2>
+        <p class="card-subtitle">Patient information and test</p>
       </div>
     </div>
-  </div>
 
-  <!-- Today's orders -->
-  <div class="col-lg-8">
-    <h5>Today's Orders</h5>
-    <table class="table table-bordered table-hover bg-white">
-      <thead class="table-light">
-        <tr>
-          <th>Order No.</th>
-          <th>Patient</th>
-          <th>Phone</th>
-          <th>Test</th>
-          <th>Date</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (o of todaysOrders; track o.id) {
-          <tr>
-            <td>{{ o.orderNumber }}</td>
-            <td>{{ o.patientName }}</td>
-            <td>{{ o.phoneNumber }}</td>
-            <td>{{ o.test.testName }}</td>
-            <td>{{ o.orderDate }}</td>
-            <td>
-              <span class="badge" [class.bg-success]="o.status === 'COMPLETED'"
-                    [class.bg-warning]="o.status === 'PENDING'" [class.text-dark]="o.status === 'PENDING'">
-                {{ o.status }}
-              </span>
-            </td>
-          </tr>
-        } @empty {
-          <tr><td colspan="6" class="text-center text-muted">No orders for today</td></tr>
+    <form class="card-body-pad" #orderForm="ngForm" (ngSubmit)="save(orderForm)" novalidate>
+
+      <div class="field">
+        <label class="form-label" for="patientName">Patient Name <span class="req">*</span></label>
+        <div class="input-icon">
+          <app-icon name="user" [size]="16" />
+          <input id="patientName" class="form-control" name="patientName" [(ngModel)]="order.patientName"
+                 #pName="ngModel" required placeholder="Full name of the patient"
+                 [class.is-invalid]="pName.invalid && pName.touched">
+        </div>
+        @if (pName.invalid && pName.touched) {
+          <div class="field-error"><app-icon name="alert" [size]="14" /> Patient name is required</div>
         }
-      </tbody>
-    </table>
-  </div>
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="phoneNumber">Phone Number <span class="req">*</span></label>
+        <div class="input-icon">
+          <app-icon name="phone" [size]="16" />
+          <input id="phoneNumber" class="form-control" name="phoneNumber" [(ngModel)]="order.phoneNumber"
+                 #phone="ngModel" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric"
+                 placeholder="10-digit mobile number"
+                 [class.is-invalid]="phone.invalid && phone.touched">
+        </div>
+        @if (phone.invalid && phone.touched) {
+          <div class="field-error"><app-icon name="alert" [size]="14" /> Enter a 10-digit phone number</div>
+        }
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="testId">Test <span class="req">*</span></label>
+        <select id="testId" class="form-select" name="testId" [(ngModel)]="order.testId" #testSel="ngModel" required
+                [class.is-invalid]="testSel.invalid && testSel.touched">
+          <option [ngValue]="null">{{ loadingTests ? 'Loading tests...' : 'Select a test' }}</option>
+          @for (t of tests; track t.id) {
+            <option [ngValue]="t.id">{{ t.testName }} ({{ t.testCode }})</option>
+          }
+        </select>
+        @if (testSel.invalid && testSel.touched) {
+          <div class="field-error"><app-icon name="alert" [size]="14" /> Please select a test</div>
+        } @else if (!loadingTests && tests.length === 0) {
+          <div class="field-hint">No tests available. Add one in Test Master first.</div>
+        }
+
+        @if (selectedTest) {
+          <div class="summary-card mt-2 mb-0">
+            <div class="detail-grid">
+              <div>
+                <div class="detail-label">Sample</div>
+                <div class="detail-value">{{ selectedTest.sampleType }}</div>
+              </div>
+              <div>
+                <div class="detail-label">Price</div>
+                <div class="detail-value">{{ selectedTest.price | currency:'INR':'symbol':'1.2-2':'en-IN' }}</div>
+              </div>
+              <div>
+                <div class="detail-label">Normal Range</div>
+                <div class="detail-value">{{ selectedTest.normalRange }}</div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="orderDate">Order Date <span class="req">*</span></label>
+        <input id="orderDate" type="date" class="form-control" name="orderDate" [(ngModel)]="order.orderDate"
+               #oDate="ngModel" required [class.is-invalid]="oDate.invalid && oDate.touched">
+        @if (oDate.invalid && oDate.touched) {
+          <div class="field-error"><app-icon name="alert" [size]="14" /> Order date is required</div>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="saving">
+        @if (saving) {
+          <span class="spinner-border spinner-border-sm text-white"></span> Creating...
+        } @else {
+          <app-icon name="plus" /> Create Order
+        }
+      </button>
+      <div class="field-hint text-center">Order number is generated automatically. Status starts as PENDING.</div>
+    </form>
+  </section>
+
+  <!-- ===== Today's orders ===== -->
+  <section class="card-panel">
+    <div class="card-head">
+      <span class="card-head-icon"><app-icon name="clipboard" /></span>
+      <div>
+        <h2 class="card-title">Today's Orders</h2>
+        <p class="card-subtitle">Orders dated today · {{ pendingCount }} pending</p>
+      </div>
+      <div class="card-head-actions">
+        <span class="count-pill">{{ todaysOrders.length }}</span>
+      </div>
+    </div>
+
+    @if (loadingOrders) {
+      <div class="state-box">
+        <div class="spinner-border mb-2" role="status"></div>
+        <div>Loading today's orders...</div>
+      </div>
+    } @else if (todaysOrders.length === 0) {
+      <div class="state-box">
+        <div class="state-icon"><app-icon name="inbox" [size]="24" /></div>
+        <div class="state-title">No orders for today</div>
+        <div>New orders dated today will appear here.</div>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order No.</th>
+              <th>Patient</th>
+              <th>Test</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of todaysOrders; track o.id) {
+              <tr>
+                <td class="text-nowrap"><span class="mono">{{ o.orderNumber }}</span></td>
+                <td>
+                  <div class="cell-main">{{ o.patientName }}</div>
+                  <div class="cell-sub">{{ o.phoneNumber }}</div>
+                </td>
+                <td>
+                  <div class="cell-main">{{ o.test.testName }}</div>
+                  <div class="cell-sub">{{ o.test.testCode }}</div>
+                </td>
+                <td class="text-nowrap">{{ o.orderDate | date:'d MMM yyyy' }}</td>
+                <td>
+                  <span class="badge-soft" [class.pending]="o.status === 'PENDING'"
+                        [class.completed]="o.status === 'COMPLETED'">
+                    <span class="dot"></span>{{ o.status }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
 </div>
