@@ -1,0 +1,91 @@
+<h3 class="mb-3">Test Master</h3>
+
+@if (successMessage) { <div class="alert alert-success">{{ successMessage }}</div> }
+@if (errorMessage) { <div class="alert alert-danger">{{ errorMessage }}</div> }
+
+<div class="row g-4">
+  <!-- Add test form -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header fw-semibold">Add Test</div>
+      <div class="card-body">
+        <form #testForm="ngForm" (ngSubmit)="save(testForm)" novalidate>
+
+          <div class="mb-2">
+            <label class="form-label">Test Name *</label>
+            <input class="form-control" name="testName" [(ngModel)]="test.testName" #tName="ngModel" required>
+            @if (tName.invalid && tName.touched) { <small class="text-danger">Test name is required</small> }
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Test Code *</label>
+            <input class="form-control" name="testCode" [(ngModel)]="test.testCode" #tCode="ngModel" required>
+            @if (tCode.invalid && tCode.touched) { <small class="text-danger">Test code is required</small> }
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Sample Type *</label>
+            <select class="form-select" name="sampleType" [(ngModel)]="test.sampleType" #tSample="ngModel" required>
+              <option value="">-- Select --</option>
+              <option>Blood</option>
+              <option>Serum</option>
+              <option>Urine</option>
+              <option>Stool</option>
+            </select>
+            @if (tSample.invalid && tSample.touched) { <small class="text-danger">Sample type is required</small> }
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Normal Range *</label>
+            <input class="form-control" name="normalRange" [(ngModel)]="test.normalRange" #tRange="ngModel"
+                   required placeholder="e.g. 70-110 mg/dL">
+            @if (tRange.invalid && tRange.touched) { <small class="text-danger">Normal range is required</small> }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Price (₹) *</label>
+            <input type="number" class="form-control" name="price" [(ngModel)]="test.price" #tPrice="ngModel"
+                   required min="0">
+            @if (tPrice.invalid && tPrice.touched) { <small class="text-danger">Enter a price of 0 or more</small> }
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save Test</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search + list -->
+  <div class="col-lg-8">
+    <form class="d-flex gap-2 mb-3" (ngSubmit)="loadTests()">
+      <input class="form-control" name="searchName" [(ngModel)]="searchName" placeholder="Search by test name">
+      <button type="submit" class="btn btn-outline-primary">Search</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">Clear</button>
+    </form>
+
+    <table class="table table-bordered table-hover bg-white">
+      <thead class="table-light">
+        <tr>
+          <th>Code</th>
+          <th>Test Name</th>
+          <th>Sample Type</th>
+          <th>Normal Range</th>
+          <th class="text-end">Price (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of tests; track t.id) {
+          <tr>
+            <td>{{ t.testCode }}</td>
+            <td>{{ t.testName }}</td>
+            <td>{{ t.sampleType }}</td>
+            <td>{{ t.normalRange }}</td>
+            <td class="text-end">{{ t.price | number:'1.2-2' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="text-center text-muted">No tests found</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

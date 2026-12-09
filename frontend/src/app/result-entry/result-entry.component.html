@@ -1,0 +1,97 @@
+<h3 class="mb-3">Result Entry</h3>
+
+@if (successMessage) { <div class="alert alert-success">{{ successMessage }}</div> }
+@if (errorMessage) { <div class="alert alert-danger">{{ errorMessage }}</div> }
+
+<div class="row g-4">
+  <!-- Enter result for a pending order -->
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header fw-semibold">Enter Result</div>
+      <div class="card-body">
+        <form #resultForm="ngForm" (ngSubmit)="save(resultForm)" novalidate>
+
+          <div class="mb-2">
+            <label class="form-label">Pending Order *</label>
+            <select class="form-select" name="orderId" [(ngModel)]="result.orderId" #orderSel="ngModel" required>
+              <option [ngValue]="null">-- Select Order --</option>
+              @for (o of pendingOrders; track o.id) {
+                <option [ngValue]="o.id">{{ o.orderNumber }} - {{ o.patientName }} - {{ o.test.testName }}</option>
+              }
+            </select>
+            @if (orderSel.invalid && orderSel.touched) { <small class="text-danger">Please select an order</small> }
+            @if (pendingOrders.length === 0) { <small class="text-muted">No pending orders</small> }
+          </div>
+
+          @if (selectedOrder) {
+            <div class="alert alert-info py-2 small">
+              Test: <strong>{{ selectedOrder.test.testName }}</strong> |
+              Sample: {{ selectedOrder.test.sampleType }} |
+              Normal range: <strong>{{ selectedOrder.test.normalRange }}</strong>
+            </div>
+          }
+
+          <div class="mb-2">
+            <label class="form-label">Result Value *</label>
+            <input class="form-control" name="resultValue" [(ngModel)]="result.resultValue" #rValue="ngModel"
+                   required placeholder="e.g. 98 mg/dL">
+            @if (rValue.invalid && rValue.touched) { <small class="text-danger">Result value is required</small> }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Technician Notes</label>
+            <textarea class="form-control" rows="3" name="technicianNotes" [(ngModel)]="result.technicianNotes"
+                      #notes="ngModel" maxlength="500"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-success">Save Result</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Completed orders and the selected result -->
+  <div class="col-lg-7">
+    <h5>Completed Orders</h5>
+    <table class="table table-bordered table-hover bg-white">
+      <thead class="table-light">
+        <tr>
+          <th>Order No.</th>
+          <th>Patient</th>
+          <th>Test</th>
+          <th style="width: 90px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of completedOrders; track o.id) {
+          <tr>
+            <td>{{ o.orderNumber }}</td>
+            <td>{{ o.patientName }}</td>
+            <td>{{ o.test.testName }}</td>
+            <td><button class="btn btn-sm btn-outline-primary" (click)="viewResult(o)">View</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="text-center text-muted">No completed orders yet</td></tr>
+        }
+      </tbody>
+    </table>
+
+    @if (viewedResult) {
+      <div class="card border-success">
+        <div class="card-header bg-success text-white">
+          Result - {{ viewedResult.testOrder.orderNumber }}
+        </div>
+        <div class="card-body">
+          <p class="mb-1"><strong>Patient:</strong> {{ viewedResult.testOrder.patientName }}
+            ({{ viewedResult.testOrder.phoneNumber }})</p>
+          <p class="mb-1"><strong>Test:</strong> {{ viewedResult.testOrder.test.testName }}</p>
+          <p class="mb-1"><strong>Normal Range:</strong> {{ viewedResult.testOrder.test.normalRange }}</p>
+          <p class="mb-1"><strong>Result:</strong> {{ viewedResult.resultValue }}</p>
+          <p class="mb-1"><strong>Technician Notes:</strong> {{ viewedResult.technicianNotes || '-' }}</p>
+          <p class="mb-1"><strong>Order Date:</strong> {{ viewedResult.testOrder.orderDate }}</p>
+          <p class="mb-0"><strong>Result Date:</strong> {{ viewedResult.resultDate | date:'dd-MM-yyyy HH:mm' }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</div>

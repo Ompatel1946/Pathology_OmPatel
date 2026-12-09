@@ -1,0 +1,21 @@
+# ---------- Backend (Maven / Java) ----------
+backend/target/
+*.class
+*.log
+hs_err_pid*
+
+# ---------- Frontend (Angular / Node) ----------
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+npm-debug.log*
+
+# ---------- IDE / OS ----------
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db

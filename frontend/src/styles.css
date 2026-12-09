@@ -1,0 +1,5 @@
+/* Global styles. Bootstrap is loaded from angular.json. */
+.table td,
+.table th {
+  vertical-align: middle;
+}
